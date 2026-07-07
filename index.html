@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Agenda Semanal — Mesa Directiva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#242220;
+    --paper:#FAF6EE;
+    --paper-2:#F1EADC;
+    --navy:#1E2A44;
+    --navy-2:#2C3B5C;
+    --gold:#B08D57;
+    --sage:#5F7864;
+    --clay:#A9573F;
+    --line: rgba(30,42,68,0.14);
+    --shadow: 0 10px 30px rgba(30,42,68,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;}
+  body{
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(30,42,68,0.06) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:36px 20px 80px;}
+  header.top{
+    display:flex; align-items:flex-end; justify-content:space-between; gap:16px;
+    border-bottom:2px solid var(--navy); padding-bottom:18px; margin-bottom:28px;
+  }
+  .brand-eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--gold); margin-bottom:6px;
+  }
+  h1.title{
+    font-family:'Fraunces', serif; font-optical-sizing:auto; font-weight:600;
+    font-size:clamp(28px,4vw,40px); margin:0; color:var(--navy); line-height:1.05;
+  }
+  .subtitle{font-size:13.5px; color:#5b5750; margin-top:6px; max-width:520px;}
+  button.primary{
+    background:var(--navy); color:var(--paper); border:none; padding:12px 20px;
+    font-family:'Inter'; font-weight:600; font-size:14px; border-radius:3px; cursor:pointer;
+    box-shadow:var(--shadow); transition:transform .15s ease, background .15s ease;
+    white-space:nowrap;
+  }
+  button.primary:hover{background:var(--navy-2); transform:translateY(-1px);}
+  button.ghost{
+    background:transparent; border:1px solid var(--line); color:var(--navy);
+    padding:8px 14px; border-radius:3px; font-family:'Inter'; font-size:13px; cursor:pointer;
+  }
+  button.ghost:hover{border-color:var(--navy);}
+  button.danger-link{
+    background:none;border:none;color:var(--clay);font-family:'Inter';font-size:12.5px;
+    cursor:pointer;text-decoration:underline; padding:0;
+  }
+
+  #weeks{display:flex; flex-direction:column; gap:22px; margin-top:8px;}
+
+  .week{
+    background:var(--paper); border:1px solid var(--line); border-radius:4px;
+    box-shadow:var(--shadow); overflow:hidden; position:relative;
+  }
+  .week::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:6px; background:var(--gold);
+  }
+  .week-head{
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:18px 22px 18px 28px; cursor:pointer; user-select:none;
+  }
+  .week-head .left{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+  .tab-label{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--gold); letter-spacing:.08em; text-transform:uppercase;}
+  .date-display{font-family:'Fraunces', serif; font-weight:600; font-size:20px; color:var(--navy);}
+  .chevron{transition:transform .2s ease; color:var(--navy); font-size:14px;}
+  .week.open .chevron{transform:rotate(90deg);}
+
+  .week-body{padding:0 26px 26px 28px; display:none; border-top:1px dashed var(--line);}
+  .week.open .week-body{display:block; padding-top:18px;}
+
+  .field-row{margin-bottom:18px;}
+  label.field-label{
+    display:block; font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:.09em;
+    text-transform:uppercase; color:var(--sage); margin-bottom:6px;
+  }
+  input[type=date], input[type=text], textarea{
+    width:100%; font-family:'Inter'; font-size:14px; color:var(--ink);
+    background:var(--paper-2); border:1px solid var(--line); border-radius:3px;
+    padding:9px 11px; resize:vertical;
+  }
+  input:focus, textarea:focus{outline:2px solid var(--navy); outline-offset:1px;}
+  textarea{min-height:60px; line-height:1.45;}
+
+  .section-title{
+    font-family:'Fraunces', serif; font-weight:600; font-size:17px; color:var(--navy);
+    margin:26px 0 12px; display:flex; align-items:center; gap:10px;
+  }
+  .section-title .rule{flex:1; height:1px; background:var(--line);}
+  .section-title:first-of-type{margin-top:6px;}
+
+  .members-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:14px;}
+  @media (max-width:640px){.members-grid{grid-template-columns:1fr;}}
+  .member-card{background:var(--paper-2); border:1px solid var(--line); border-radius:4px; padding:12px 14px;}
+  .member-card .role{
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase;
+    display:inline-block; padding:2px 8px; border-radius:20px; margin-bottom:8px; color:#fff;
+  }
+  .role-presidenta{background:var(--navy);}
+  .role-consejera1{background:var(--sage);}
+  .role-consejera2{background:var(--gold);}
+  .role-secretaria{background:var(--clay);}
+
+  .meeting-grid{display:grid; grid-template-columns:200px 1fr; gap:14px;}
+  @media (max-width:560px){.meeting-grid{grid-template-columns:1fr;}}
+
+  .apartados-list{display:flex; flex-direction:column; gap:14px;}
+  .apartado-item{background:var(--paper-2); border:1px solid var(--line); border-radius:4px; padding:14px;}
+  .apartado-item .apartado-top{display:flex; gap:10px; align-items:center; margin-bottom:8px;}
+  .apartado-item input.apartado-titulo{
+    font-family:'Fraunces', serif; font-weight:600; font-size:15px; background:transparent;
+    border:none; border-bottom:1px solid var(--line); padding:4px 2px; flex:1;
+  }
+  .add-apartado-btn{margin-top:6px;}
+
+  .week-footer{
+    display:flex; justify-content:flex-end; margin-top:20px; padding-top:14px; border-top:1px dashed var(--line);
+  }
+
+  .empty{
+    text-align:center; padding:60px 20px; color:#8b8578; font-family:'Inter';
+  }
+  .empty .big{font-family:'Fraunces', serif; font-size:22px; color:var(--navy); margin-bottom:8px;}
+
+  .saved-flag{
+    position:fixed; bottom:18px; right:18px; background:var(--navy); color:var(--paper);
+    font-family:'IBM Plex Mono', monospace; font-size:11px; padding:8px 14px; border-radius:20px;
+    opacity:0; transition:opacity .3s ease; pointer-events:none; box-shadow:var(--shadow);
+  }
+  .saved-flag.show{opacity:1;}
+
+  ::selection{background:var(--gold); color:#fff;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="brand-eyebrow">Mesa Directiva · Bitácora semanal</div>
+      <h1 class="title">Agenda de la Semana</h1>
+      <div class="subtitle">Un espacio compartido para registrar fecha, asignaciones y actividades. Cualquiera con este enlace puede ver y editar el tablero.</div>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="ghost" id="saveAllBtn">Guardar todo</button>
+      <button class="primary" id="newWeekBtn">+ Nueva semana</button>
+    </div>
+  </header>
+
+  <div id="weeks"></div>
+  <div id="emptyState" class="empty" style="display:none;">
+    <div class="big">Todavía no hay semanas registradas</div>
+    <div>Usa "+ Nueva semana" para crear la primera.</div>
+  </div>
+</div>
+
+<div class="saved-flag" id="savedFlag">Guardado ✓</div>
+
+<script>
+const MEMBERS = [
+  {key:'presidenta', label:'Presidenta', cls:'role-presidenta'},
+  {key:'consejera1', label:'Consejera 1', cls:'role-consejera1'},
+  {key:'consejera2', label:'Consejera 2', cls:'role-consejera2'},
+  {key:'secretaria', label:'Secretaria', cls:'role-secretaria'},
+];
+
+let weeks = [];
+let saveTimer = null;
+
+function uid(){ return 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2,8); }
+
+function emptyMemberBlock(){
+  const o = {};
+  MEMBERS.forEach(m => o[m.key] = '');
+  return o;
+}
+
+function newWeek(){
+  return {
+    id: uid(),
+    fecha: new Date().toISOString().slice(0,10),
+    asignaciones: emptyMemberBlock(),
+    actividadesGenerales: '',
+    proximaReunionFecha: '',
+    proximaReunionDesc: '',
+    proximaActividad: '',
+    asignacionesProximaActividad: emptyMemberBlock(),
+    apartados: [],
+    open: true
+  };
+}
+
+async function loadWeeks(){
+  try{
+    const res = await window.storage.get('weeks', true);
+    weeks = res ? JSON.parse(res.value) : [];
+  }catch(e){
+    weeks = [];
+  }
+  render();
+}
+
+function flagSaved(){
+  const f = document.getElementById('savedFlag');
+  f.classList.add('show');
+  clearTimeout(f._t);
+  f._t = setTimeout(()=>f.classList.remove('show'), 1200);
+}
+
+async function persist(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    await saveNow();
+  }, 300);
+}
+
+async function saveNow(){
+  try{
+    await window.storage.set('weeks', JSON.stringify(weeks), true);
+    flagSaved();
+    return true;
+  }catch(e){
+    console.error('Error guardando', e);
+    alert('No se pudo guardar. Revisa que el artifact esté publicado e inténtalo de nuevo.');
+    return false;
+  }
+}
+
+function fmtDate(d){
+  if(!d) return 'Sin fecha';
+  const parts = d.split('-');
+  if(parts.length!==3) return d;
+  const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return `${parseInt(parts[2])} ${meses[parseInt(parts[1])-1]} ${parts[0]}`;
+}
+
+function render(){
+  const container = document.getElementById('weeks');
+  const empty = document.getElementById('emptyState');
+  container.innerHTML = '';
+  if(weeks.length === 0){
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  const sorted = [...weeks].sort((a,b)=> (b.fecha||'').localeCompare(a.fecha||''));
+
+  sorted.forEach(week => {
+    const el = document.createElement('div');
+    el.className = 'week' + (week.open ? ' open' : '');
+    el.innerHTML = `
+      <div class="week-head" data-toggle="${week.id}">
+        <div class="left">
+          <span class="chevron">▶</span>
+          <span class="tab-label">Semana</span>
+          <span class="date-display">${fmtDate(week.fecha)}</span>
+        </div>
+        <button class="danger-link" data-delweek="${week.id}">Eliminar semana</button>
+      </div>
+      <div class="week-body">
+        <div class="field-row">
+          <label class="field-label">Fecha</label>
+          <input type="date" data-field="fecha" data-week="${week.id}" value="${week.fecha||''}">
+        </div>
+
+        <div class="section-title">Asignaciones de la semana <span class="rule"></span></div>
+        <div class="members-grid">
+          ${MEMBERS.map(m => `
+            <div class="member-card">
+              <span class="role ${m.cls}">${m.label}</span>
+              <textarea data-field="asignaciones.${m.key}" data-week="${week.id}" placeholder="Tarea asignada...">${week.asignaciones[m.key]||''}</textarea>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="section-title">Actividades generales <span class="rule"></span></div>
+        <div class="field-row">
+          <textarea data-field="actividadesGenerales" data-week="${week.id}" placeholder="Actividades generales de la semana...">${week.actividadesGenerales||''}</textarea>
+        </div>
+
+        <div class="section-title">Próxima reunión <span class="rule"></span></div>
+        <div class="meeting-grid field-row">
+          <div>
+            <label class="field-label">Fecha</label>
+            <input type="date" data-field="proximaReunionFecha" data-week="${week.id}" value="${week.proximaReunionFecha||''}">
+          </div>
+          <div>
+            <label class="field-label">Detalles</label>
+            <input type="text" data-field="proximaReunionDesc" data-week="${week.id}" value="${(week.proximaReunionDesc||'').replace(/"/g,'&quot;')}" placeholder="Lugar, hora, tema...">
+          </div>
+        </div>
+
+        <div class="section-title">Próxima actividad <span class="rule"></span></div>
+        <div class="field-row">
+          <textarea data-field="proximaActividad" data-week="${week.id}" placeholder="Descripción de la próxima actividad...">${week.proximaActividad||''}</textarea>
+        </div>
+
+        <div class="section-title">Asignaciones para la próxima actividad <span class="rule"></span></div>
+        <div class="members-grid">
+          ${MEMBERS.map(m => `
+            <div class="member-card">
+              <span class="role ${m.cls}">${m.label}</span>
+              <textarea data-field="asignacionesProximaActividad.${m.key}" data-week="${week.id}" placeholder="Tarea asignada...">${week.asignacionesProximaActividad[m.key]||''}</textarea>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="section-title">Apartados adicionales <span class="rule"></span></div>
+        <div class="apartados-list">
+          ${week.apartados.map((ap, idx) => `
+            <div class="apartado-item">
+              <div class="apartado-top">
+                <input class="apartado-titulo" data-apfield="titulo" data-week="${week.id}" data-apidx="${idx}" value="${(ap.titulo||'').replace(/"/g,'&quot;')}" placeholder="Título del apartado">
+                <button class="danger-link" data-delap="${week.id}" data-apidx="${idx}">Eliminar</button>
+              </div>
+              <textarea data-apfield="contenido" data-week="${week.id}" data-apidx="${idx}" placeholder="Contenido...">${ap.contenido||''}</textarea>
+            </div>
+          `).join('')}
+        </div>
+        <button class="ghost add-apartado-btn" data-addap="${week.id}">+ Agregar apartado</button>
+
+        <div class="week-footer">
+          <button class="danger-link" data-delweek="${week.id}">Eliminar esta semana</button>
+        </div>
+      </div>
+    `;
+    container.appendChild(el);
+  });
+
+  attachHandlers();
+}
+
+function getWeek(id){ return weeks.find(w => w.id === id); }
+
+function setNested(obj, path, value){
+  const parts = path.split('.');
+  let cur = obj;
+  for(let i=0;i<parts.length-1;i++) cur = cur[parts[i]];
+  cur[parts[parts.length-1]] = value;
+}
+
+function attachHandlers(){
+  document.querySelectorAll('[data-toggle]').forEach(elm=>{
+    elm.addEventListener('click', (e)=>{
+      if(e.target.closest('[data-delweek]')) return;
+      const id = elm.getAttribute('data-toggle');
+      const w = getWeek(id);
+      w.open = !w.open;
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-field]').forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      const id = inp.getAttribute('data-week');
+      const field = inp.getAttribute('data-field');
+      const w = getWeek(id);
+      setNested(w, field, inp.value);
+      persist();
+    });
+  });
+
+  document.querySelectorAll('[data-apfield]').forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      const id = inp.getAttribute('data-week');
+      const idx = parseInt(inp.getAttribute('data-apidx'));
+      const field = inp.getAttribute('data-apfield');
+      const w = getWeek(id);
+      w.apartados[idx][field] = inp.value;
+      persist();
+    });
+  });
+
+  document.querySelectorAll('[data-delweek]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const id = btn.getAttribute('data-delweek');
+      if(confirm('¿Eliminar esta semana? Esta acción no se puede deshacer.')){
+        weeks = weeks.filter(w => w.id !== id);
+        persist();
+        render();
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-addap]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.getAttribute('data-addap');
+      const w = getWeek(id);
+      w.apartados.push({titulo:'Nuevo apartado', contenido:''});
+      persist();
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-delap]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.getAttribute('data-delap');
+      const idx = parseInt(btn.getAttribute('data-apidx'));
+      const w = getWeek(id);
+      w.apartados.splice(idx,1);
+      persist();
+      render();
+    });
+  });
+}
+
+document.getElementById('saveAllBtn').addEventListener('click', async ()=>{
+  clearTimeout(saveTimer);
+  const ok = await saveNow();
+  if(ok){
+    const btn = document.getElementById('saveAllBtn');
+    const original = btn.textContent;
+    btn.textContent = 'Guardado ✓';
+    setTimeout(()=>{ btn.textContent = original; }, 1500);
+  }
+});
+
+document.getElementById('newWeekBtn').addEventListener('click', ()=>{
+  weeks.forEach(w => w.open = false);
+  weeks.push(newWeek());
+  persist();
+  render();
+});
+
+loadWeeks();
+</script>
+</body>
+</html>
