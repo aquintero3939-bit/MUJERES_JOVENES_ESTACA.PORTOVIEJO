@@ -2,9 +2,17 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agenda Semanal — Mesa Directiva</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<!-- ============================================================ -->
+<!-- FIREBASE: base de datos gratuita para compartir el tablero    -->
+<!-- ============================================================ -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
 <style>
   :root{
     --ink:#242220;
@@ -25,6 +33,13 @@
       radial-gradient(circle at 1px 1px, rgba(30,42,68,0.06) 1px, transparent 0);
     background-size: 22px 22px;
   }
+  .setup-banner{
+    background:#FFF6E5; border-bottom:1px solid #E9D9AE; color:#6B5423;
+    font-size:13px; padding:10px 20px; text-align:center; display:none;
+  }
+  .setup-banner.show{display:block;}
+  .setup-banner code{background:#F3E6C4;padding:2px 6px;border-radius:4px;}
+
   .wrap{max-width:980px;margin:0 auto;padding:36px 20px 80px;}
   header.top{
     display:flex; align-items:flex-end; justify-content:space-between; gap:16px;
@@ -142,12 +157,18 @@
 </style>
 </head>
 <body>
+
+<!-- Aparece solo si falta pegar la configuración de Firebase abajo -->
+<div class="setup-banner" id="setupBanner">
+  ⚠️ Falta configurar Firebase: abre <code>index.html</code>, busca <code>firebaseConfig</code> y pega ahí las claves de tu proyecto.
+</div>
+
 <div class="wrap">
   <header class="top">
     <div>
       <div class="brand-eyebrow">Mesa Directiva · Bitácora semanal</div>
       <h1 class="title">Agenda de la Semana</h1>
-      <div class="subtitle">Un espacio compartido para registrar fecha, asignaciones y actividades. Cualquiera con este enlace puede ver y editar el tablero.</div>
+      <div class="subtitle">Un espacio compartido para registrar fecha, asignaciones y actividades. Cualquiera con este enlace puede ver y editar el tablero, en tiempo real.</div>
     </div>
     <div style="display:flex; gap:10px;">
       <button class="ghost" id="saveAllBtn">Guardar todo</button>
@@ -165,6 +186,35 @@
 <div class="saved-flag" id="savedFlag">Guardado ✓</div>
 
 <script>
+/* ============================================================
+   1) PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE
+   La obtienes en https://console.firebase.google.com
+   Proyecto → ⚙️ Configuración del proyecto → tus apps → Config
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyD9m4sCJIOfE0z_DlD9vL34HxLQuyqIKcE",
+  authDomain: "agenda-mesa-directiva.firebaseapp.com",
+  projectId: "agenda-mesa-directiva",
+  storageBucket: "agenda-mesa-directiva.firebasestorage.app",
+  messagingSenderId: "112931365722",
+  appId: "1:112931365722:web:cf0a50373ec4f2e99c0963"
+};
+
+let db = null;
+let docRef = null;
+
+function firebaseIsConfigured(){
+  return firebaseConfig.apiKey && firebaseConfig.apiKey !== "PEGA_AQUI";
+}
+
+if(firebaseIsConfigured()){
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+  docRef = db.collection('agenda').doc('semanas');
+} else {
+  document.getElementById('setupBanner').classList.add('show');
+}
+
 const MEMBERS = [
   {key:'presidenta', label:'Presidenta', cls:'role-presidenta'},
   {key:'consejera1', label:'Consejera 1', cls:'role-consejera1'},
@@ -174,6 +224,7 @@ const MEMBERS = [
 
 let weeks = [];
 let saveTimer = null;
+let applyingRemote = false;
 
 function uid(){ return 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2,8); }
 
@@ -198,14 +249,24 @@ function newWeek(){
   };
 }
 
-async function loadWeeks(){
-  try{
-    const res = await window.storage.get('weeks', true);
-    weeks = res ? JSON.parse(res.value) : [];
-  }catch(e){
-    weeks = [];
+/* ---------- Persistencia: Firestore en tiempo real (o respaldo local si aún no configuras) ---------- */
+function loadWeeks(){
+  if(docRef){
+    docRef.onSnapshot((snap)=>{
+      applyingRemote = true;
+      weeks = (snap.exists && snap.data().json) ? JSON.parse(snap.data().json) : [];
+      render();
+      applyingRemote = false;
+    }, (err)=>{
+      console.error(err);
+    });
+  } else {
+    try{
+      const raw = localStorage.getItem('agenda-local-preview');
+      weeks = raw ? JSON.parse(raw) : [];
+    }catch(e){ weeks = []; }
+    render();
   }
-  render();
 }
 
 function flagSaved(){
@@ -215,7 +276,7 @@ function flagSaved(){
   f._t = setTimeout(()=>f.classList.remove('show'), 1200);
 }
 
-async function persist(){
+function persist(){
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async ()=>{
     await saveNow();
@@ -223,13 +284,18 @@ async function persist(){
 }
 
 async function saveNow(){
+  if(applyingRemote) return true;
   try{
-    await window.storage.set('weeks', JSON.stringify(weeks), true);
+    if(docRef){
+      await docRef.set({json: JSON.stringify(weeks)});
+    } else {
+      localStorage.setItem('agenda-local-preview', JSON.stringify(weeks));
+    }
     flagSaved();
     return true;
   }catch(e){
     console.error('Error guardando', e);
-    alert('No se pudo guardar. Revisa que el artifact esté publicado e inténtalo de nuevo.');
+    alert('No se pudo guardar. Revisa tu configuración de Firebase e inténtalo de nuevo.');
     return false;
   }
 }
